@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,28 +6,56 @@ import {
   TextInput,
   TouchableOpacity,
   FlatList,
+  Image
 } from 'react-native';
+
 
 const API = 'https://dummyjson.com/products/category/groceries';
 
-const PRODUCTS = [
-  { id: '1', name: 'Mekanik Klavye', category: 'Aksesuar', price: '1.850 TL' },
-  { id: '2', name: 'Kablosuz Mouse', category: 'Aksesuar', price: '950 TL' },
-  { id: '3', name: '27 inç Monitör', category: 'Ekran', price: '7.400 TL' },
-  { id: '4', name: 'USB-C Hub', category: 'Bağlantı', price: '620 TL' },
-  { id: '5', name: 'Kulaklık Standı', category: 'Aksesuar', price: '410 TL' },
-];
+
 
 export default function App() {
   const [query, setQuery] = useState('');
+  const [products,setProducts]=useState([]);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState(null);
+  const [visibleCount, setVisibleCount] = useState(10); // Başlangıçta 10 ürün göster
 
-  const filteredProducts = PRODUCTS.filter((product) =>
-    product.name.toLowerCase().includes(query.trim().toLowerCase())
-  );
+useEffect(() => {
+    fetch(API)
+      .then((response) => response.json())
+      .then((data) => {
+        setProducts(data.products);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error('Veri çekme hatası:', error);
+        setError('Ürünler yüklenemedi.');
+        setLoading(false);
+      });
+  }, []);
+  
+  const filteredProducts = products.filter((product) =>
+  product.title.toLowerCase().includes(query.trim().toLowerCase())
+);
+  //Sadece visibleCount kadar ürünü kes (dilimle)
+  const visibleProducts = filteredProducts.slice(0, visibleCount); // Sadece görünür ürünleri al
 
   const handleSearch = () => {
     console.log('Aranan:', query);
+
   };
+
+  const handleQueryChange=(text) =>{
+    setQuery(text);
+    setVisibleCount(10); // Arama yapıldığında görünür ürün sayısını sıfırlas
+  }
+
+  const handleLoadMore=()=>{
+    if(visibleCount<filteredProducts.length){
+      setVisibleCount(prevCount => prevCount + 10); // 10 ürün daha göster
+    }
+  }
 
   return (
     <View style={styles.container}>
@@ -35,7 +63,7 @@ export default function App() {
         <TextInput
           placeholder="Ürün ismi giriniz"
           style={styles.textinput}
-          onChangeText={setQuery}
+          onChangeText={handleQueryChange}
           value={query}
         />
         <TouchableOpacity style={styles.button} onPress={handleSearch}>
@@ -43,22 +71,41 @@ export default function App() {
         </TouchableOpacity>
       </View>
 
+   {!loading && !error && (
+        <Text style={styles.countText}>
+          {filteredProducts.length} kayıt
+        </Text>
+      )}
+
       <FlatList
-        data={filteredProducts}
-        keyExtractor={(item) => item.id}
+        data={visibleProducts}
+        keyExtractor={(item) => item.id.toString()}  //Anahtar
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>{item.name}</Text>
+            <Image source={{uri:item.thumbnail}} style={styles.thumbnail}/>
+            <Text style={styles.cardTitle}>{item.title}</Text>
             <Text style={styles.cardMeta}>
               {item.category} • {item.price}
             </Text>
           </View>
         )}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>
-            Aramanızla eşleşen ürün bulunamadı.
-          </Text>
+          !loading ? (
+            <Text style={styles.emptyText}>
+              Sonuç bulunamadı
+            </Text>
+          ) : null
+        }
+        // 4. Listenin en altında "Daha fazla" düğmesi (Gösterilecek ürün kaldıysa görünür)
+        ListFooterComponent={
+          visibleCount < filteredProducts.length ? (
+            <TouchableOpacity style={styles.loadMoreBtn} onPress={handleLoadMore}>
+              <Text style={styles.loadMoreText}>
+                Daha fazla ({visibleProducts.length} / {filteredProducts.length})
+              </Text>
+            </TouchableOpacity>
+          ) : null
         }
       />
     </View>
@@ -85,24 +132,29 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 10,
   },
-  button: {
+  loadMoreBtn: {
     backgroundColor: 'blue',
     borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
   },
-  buttonText: {
+  loadMoreText: {
     color: 'white',
     fontWeight: '600',
     paddingVertical: 10,
     paddingHorizontal: 16,
   },
   listContent: {
-    paddingBottom: 24,
+    paddingBottom: 60,
     gap: 10,
   },
   card: {
-    padding: 12,
+    flexDirection: 'row',
+    alignItems:'center',
+    padding: 10,
     borderRadius: 10,
     backgroundColor: '#f1f5f9',
+    gap:10
   },
   cardTitle: {
     fontWeight: '600',
@@ -117,4 +169,16 @@ const styles = StyleSheet.create({
     marginTop: 20,
     color: '#64748b',
   },
+  thumbnail: {
+  width: 56,
+  height: 56,
+  borderRadius: 8,
+  backgroundColor: '#e2e8f0',
+},
+countText: {  
+  fontSize: 16,
+  fontweqight: '500',
+  color:'#334155',
+  marginBottom: 8,
+}
 });
