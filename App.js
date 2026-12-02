@@ -12,8 +12,6 @@ import {
 
 const API = 'https://dummyjson.com/products/category/groceries';
 
-
-
 export default function App() {
   const [query, setQuery] = useState('');
   const [products,setProducts]=useState([]);
