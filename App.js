@@ -1,4 +1,4 @@
-import { useState,useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,54 +6,60 @@ import {
   TextInput,
   TouchableOpacity,
   FlatList,
-  Image
+  Image,
+  Keyboard,
 } from 'react-native';
-
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import {Ionicons} from '@expo/vector-icons';
 
 const API = 'https://dummyjson.com/products/category/groceries';
+const Stack = createNativeStackNavigator();
+const Tab=createBottomTabNavigator();
 
-export default function App() {
+function HomeScreen({ navigation }) {
   const [query, setQuery] = useState('');
-  const [products,setProducts]=useState([]);
-  const [loading,setLoading]=useState(true);
-  const [error,setError]=useState(null);
-  const [visibleCount, setVisibleCount] = useState(10); // Başlangıçta 10 ürün göster
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(10);
 
-useEffect(() => {
+  useEffect(() => {
     fetch(API)
       .then((response) => response.json())
       .then((data) => {
-        setProducts(data.products);
+        setProducts(data.products || []);
         setLoading(false);
       })
-      .catch((error) => {
-        console.error('Veri çekme hatası:', error);
+      .catch((err) => {
+        console.error('Veri çekme hatası:', err);
         setError('Ürünler yüklenemedi.');
         setLoading(false);
       });
   }, []);
-  
+
   const filteredProducts = products.filter((product) =>
-  product.title.toLowerCase().includes(query.trim().toLowerCase())
-);
-  //Sadece visibleCount kadar ürünü kes (dilimle)
-  const visibleProducts = filteredProducts.slice(0, visibleCount); // Sadece görünür ürünleri al
+    product.title.toLowerCase().includes(query.trim().toLowerCase())
+  );
+
+  const visibleProducts = filteredProducts.slice(0, visibleCount);
 
   const handleSearch = () => {
-    console.log('Aranan:', query);
-
+    Keyboard.dismiss();
+    setVisibleCount(10);
   };
 
-  const handleQueryChange=(text) =>{
+  const handleQueryChange = (text) => {
     setQuery(text);
-    setVisibleCount(10); // Arama yapıldığında görünür ürün sayısını sıfırlas
-  }
+    setVisibleCount(10);
+  };
 
-  const handleLoadMore=()=>{
-    if(visibleCount<filteredProducts.length){
-      setVisibleCount(prevCount => prevCount + 10); // 10 ürün daha göster
+  const handleLoadMore = () => {
+    if (visibleCount < filteredProducts.length) {
+      setVisibleCount((prevCount) => prevCount + 10);
     }
-  }
+  };
 
   return (
     <View style={styles.container}>
@@ -69,33 +75,30 @@ useEffect(() => {
         </TouchableOpacity>
       </View>
 
-   {!loading && !error && (
-        <Text style={styles.countText}>
-          {filteredProducts.length} kayıt
-        </Text>
+      {!loading && !error && (
+        <Text style={styles.countText}>{filteredProducts.length} kayıt</Text>
       )}
 
       <FlatList
         data={visibleProducts}
-        keyExtractor={(item) => item.id.toString()}  //Anahtar
+        keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Image source={{uri:item.thumbnail}} style={styles.thumbnail}/>
-            <Text style={styles.cardTitle}>{item.title}</Text>
-            <Text style={styles.cardMeta}>
-              {item.category} • {item.price}
-            </Text>
-          </View>
+          <TouchableOpacity
+            style={styles.card}
+            onPress={() => navigation.navigate('Details',{item})}>
+            <Image source={{ uri: item.thumbnail }} style={styles.thumbnail} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>{item.title}</Text>
+              <Text style={styles.cardMeta}>
+                {item.category} • {item.price}
+              </Text>
+            </View>
+          </TouchableOpacity>
         )}
         ListEmptyComponent={
-          !loading ? (
-            <Text style={styles.emptyText}>
-              Sonuç bulunamadı
-            </Text>
-          ) : null
+          !loading ? <Text style={styles.emptyText}>Sonuç bulunamadı</Text> : null
         }
-        // 4. Listenin en altında "Daha fazla" düğmesi (Gösterilecek ürün kaldıysa görünür)
         ListFooterComponent={
           visibleCount < filteredProducts.length ? (
             <TouchableOpacity style={styles.loadMoreBtn} onPress={handleLoadMore}>
@@ -110,11 +113,66 @@ useEffect(() => {
   );
 }
 
+function DetailsScreen({ route }) {
+  const { item } = route.params;
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.cardTitle}>{item.title}</Text>
+      <Text style={styles.cardMeta}>{item.description}</Text>
+    </View>
+  );
+}
+function MainTab() {
+ return(
+  <Tab.Navigator
+  screenOptions={({route})=>({
+      tabBarIcon:({focused,color,size})=>{
+        let iconName;
+        if(route.name==='Liste'){
+          iconName=focused?'home':'home-outline';
+        }
+        else if (route.name==='Saved'){
+          iconName=focused?'bookmark':'bookmark-outline';
+        }
+        return <Ionicons name={iconName} size={size} color={color}/>;
+      },
+      tabBarActiveTintColor:'tomato',
+      tabBarInactiveTintColor:'gray',
+    })}
+  >
+    <Tab.Screen name="Liste" component={HomeScreen} options={{ title: 'Liste' }} />
+    <Tab.Screen name="Saved" component={kayedilenler} options={{ title: 'Kaydedilenler' }} />
+  </Tab.Navigator>
+ )
+}
+
+function kayedilenler() {
+  return (
+    <View style={styles.container}>
+      <Text>Kaydedilenler</Text>
+    </View>
+  );
+}
+
+
+export default function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Home">
+        <Stack.Screen name="Home" component={MainTab} options={{ headerShown: false }} />
+        <Stack.Screen name="Details" component={DetailsScreen} options={{ title: 'Detay' }} />
+      </Stack.Navigator>
+      
+    </NavigationContainer>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'flex-start',
-    paddingTop: 50,
+    paddingTop: 20,
     paddingHorizontal: 16,
   },
   searchRow: {
@@ -130,17 +188,27 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 10,
   },
-  loadMoreBtn: {
+  button: {
     backgroundColor: 'blue',
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 16,
   },
+  buttonText: {
+    color: 'white',
+    fontWeight: '600',
+  },
+  loadMoreBtn: {
+    marginTop: 8,
+    backgroundColor: 'blue',
+    borderRadius: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+  },
   loadMoreText: {
     color: 'white',
     fontWeight: '600',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
   },
   listContent: {
     paddingBottom: 60,
@@ -148,11 +216,11 @@ const styles = StyleSheet.create({
   },
   card: {
     flexDirection: 'row',
-    alignItems:'center',
+    alignItems: 'center',
     padding: 10,
     borderRadius: 10,
     backgroundColor: '#f1f5f9',
-    gap:10
+    gap: 10,
   },
   cardTitle: {
     fontWeight: '600',
@@ -168,15 +236,15 @@ const styles = StyleSheet.create({
     color: '#64748b',
   },
   thumbnail: {
-  width: 56,
-  height: 56,
-  borderRadius: 8,
-  backgroundColor: '#e2e8f0',
-},
-countText: {  
-  fontSize: 16,
-  fontweqight: '500',
-  color:'#334155',
-  marginBottom: 8,
-}
+    width: 56,
+    height: 56,
+    borderRadius: 8,
+    backgroundColor: '#e2e8f0',
+  },
+  countText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#334155',
+    marginBottom: 8,
+  },
 });
