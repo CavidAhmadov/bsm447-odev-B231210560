@@ -14,6 +14,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {Ionicons} from '@expo/vector-icons';
 
+import { initializeApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
+
 const API = 'https://dummyjson.com/products/category/groceries';
 const Stack = createNativeStackNavigator();
 const Tab=createBottomTabNavigator();
