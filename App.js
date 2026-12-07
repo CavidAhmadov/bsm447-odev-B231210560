@@ -15,7 +15,7 @@ import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {Ionicons} from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const API = 'https://dummyjson.com/products/category/groceries';
+const API = 'https://dummyjson.com/products/category/groceries?limit=0';
 const Stack = createNativeStackNavigator();
 const Tab=createBottomTabNavigator();
 
@@ -76,6 +76,7 @@ function HomeScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
+      {/* Kayit sayini gosteriyor */}
       {!loading && !error && (
         <Text style={styles.countText}>{filteredProducts.length} kayıt</Text>
       )}
@@ -125,18 +126,7 @@ function DetailsScreen({ route }) {
     checkIfSaved();
   },[]);
 
-  // Kaydedilen ürünler arasında bu ürün var mı kontrol eden fonksiyon
-  const checkIfSaved = async () => {
-   try {
-    const savedProductsJSON= await AsyncStorage.getItem('@saved_products');
-    const savedProducts = savedProductsJSON ? JSON.parse(savedProductsJSON) : [];
-    const exists = savedProducts.some((p) => p.id === item.id);
-    setIsSaved(exists);
 
-   } catch (error) {
-    console.error('Kaydedilen ürünler kontrol edilirken hata oluştu:', error);
-   }
-  }
   // Kaydetme veya kaydı kaldırma işlemi yapan fonksiyon
   const toggleSave=async () => {
   try {
@@ -160,7 +150,7 @@ function DetailsScreen({ route }) {
 
   return (
     <View style={styles.container}>
-      //Stok miktari 10 kucukse
+      {/* //Stok miktari 10 kucukse */}
       {item.stock <10 && (
       <View style={styles.stockBadge}>
         <Text style={styles.stockBadgeText}>Son {item.stock} ürün!</Text>
@@ -170,7 +160,7 @@ function DetailsScreen({ route }) {
       <Text style={styles.cardTitle}>{item.title}</Text>
       <Text style={styles.cardMeta}>{item.description}</Text>
 
-         //indirimli fiyat ve eski fiyatı yan yana göstermek için bir View ekledim
+         {/* indirimli fiyat ve eski fiyatı yan yana göstermek için bir View ekledim */}
       <View style={styles.priceRow}>
       <Text style={styles.oldPrice}>${item.price.toFixed(2)}</Text>
       <Text style={styles.newPrice}>${discountedPrice.toFixed(2)}</Text>
@@ -191,7 +181,7 @@ function DetailsScreen({ route }) {
   ) : (
     <Text style={styles.cardMeta}>Henüz yorum yapılmamış.</Text>
   )} 
-      // Kaydetme butonu
+      {/* Kaydetme butonu */}
      <TouchableOpacity 
         style={[styles.saveButton, { backgroundColor: isSaved ? '#dc2626' : '#2563eb' }]} 
         onPress={toggleSave}
