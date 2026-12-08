@@ -19,7 +19,7 @@ const API = 'https://dummyjson.com/products/category/groceries?limit=0';
 const Stack = createNativeStackNavigator();
 const Tab=createBottomTabNavigator();
 
-function HomeScreen({ navigation }) {
+function HomeScreen({ navigation }) { //Listeleme sayfası
   const [query, setQuery] = useState('');
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -126,6 +126,16 @@ function DetailsScreen({ route }) {
     checkIfSaved();
   },[]);
 
+  const checkIfSaved = async () => {  // Kaydedilen ürünleri AsyncStorage'dan oku ve kontrol et
+  try {
+    const savedProductsJson = await AsyncStorage.getItem('@saved_products');
+    const savedProducts = savedProductsJson ? JSON.parse(savedProductsJson) : [];
+    const exists = savedProducts.some((p) => p.id === item?.id);
+    setIsSaved(exists);
+  } catch (error) {
+    console.error('Kontrol hatası:', error);
+  }
+};
 
   // Kaydetme veya kaydı kaldırma işlemi yapan fonksiyon
   const toggleSave=async () => {
@@ -263,6 +273,7 @@ function kayedilenler({navigation}) {
         )}
         ListEmptyComponent={
           <Text style={styles.emptyText}>Henüz kaydedilmiş ürün yok.</Text>
+          
         }
       />
     </View>
@@ -318,12 +329,14 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     paddingTop: 20,
     paddingHorizontal: 16,
+    backgroundColor: '#f8fafc',
   },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginBottom: 16,
+    
   },
   textinput: {
     flex: 1,
