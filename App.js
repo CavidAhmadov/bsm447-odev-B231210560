@@ -25,7 +25,7 @@ function HomeScreen({ navigation }) { //Listeleme sayfası
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [visibleCount, setVisibleCount] = useState(10);
-
+   const[kayet,setkaydet]=useState(' ')
   useEffect(() => {
     fetch(API)
       .then((response) => response.json())
