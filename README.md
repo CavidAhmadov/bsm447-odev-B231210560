@@ -6,3 +6,4 @@ Kullanıcının detay sayfasından "Kaydedilenlere Ekle" butonuna basarak favori
 <img width="738" height="1600" alt="image" src="https://github.com/user-attachments/assets/60ff1edd-9caa-43c0-a6fa-696b1aa18753" />
 <img width="738" height="1600" alt="image" src="https://github.com/user-attachments/assets/3a2431c2-cd6a-41b7-99f7-c20e22977862" />
 <img width="738" height="1600" alt="image" src="https://github.com/user-attachments/assets/fdc6a9bc-d07a-4348-ae44-7a485bba6ed0" />
+Video linki: https://youtube.com/shorts/tLn3pJV_Aas?feature=share
