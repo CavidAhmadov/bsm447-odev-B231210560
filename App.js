@@ -8,6 +8,8 @@ import {
   FlatList,
   Image,
   Keyboard,
+  Switch,
+  ActivityIndicator
 } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -25,7 +27,23 @@ function HomeScreen({ navigation }) { //Listeleme sayfası
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [visibleCount, setVisibleCount] = useState(10);
-   const[kayet,setkaydet]=useState(' ')
+  const [issorted,setissorted]=useState(false); //sortlama isi yapmak icin 
+
+
+  const Fetch=()=>{
+    fetch(API).then((response)=>{
+      if(!response.ok){
+        throw new Error('HTTP hatasi')
+      }
+    }).then((data)=>{
+      setProducts(data.products || []);
+      setLoading(false);
+    }).catch((err)=>{
+      console.error('Veri cekme hatasi',err);
+      setError('Baglanti yok')
+      setLoading(false)
+    })
+  }
   useEffect(() => {
     fetch(API)
       .then((response) => response.json())
@@ -51,6 +69,7 @@ function HomeScreen({ navigation }) { //Listeleme sayfası
     setVisibleCount(10);
   };
 
+
   const handleQueryChange = (text) => {
     setQuery(text);
     setVisibleCount(10);
@@ -71,20 +90,24 @@ function HomeScreen({ navigation }) { //Listeleme sayfası
           onChangeText={handleQueryChange}
           value={query}
         />
+
         <TouchableOpacity style={styles.button} onPress={handleSearch}>
           <Text style={styles.buttonText}>Ara</Text>
         </TouchableOpacity>
+
+
       </View>
 
       {/* Kayit sayini gosteriyor */}
       {!loading && !error && (
         <Text style={styles.countText}>{filteredProducts.length} kayıt</Text>
       )}
-
+      
       <FlatList
         data={visibleProducts}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.listContent}
+        ItemSeparatorComponent={()=><View style={styles.seperator}></View>}
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.card}
@@ -101,6 +124,8 @@ function HomeScreen({ navigation }) { //Listeleme sayfası
         ListEmptyComponent={
           !loading ? <Text style={styles.emptyText}>Sonuç bulunamadı</Text> : null
         }
+        Lis
+  
         ListFooterComponent={
           visibleCount < filteredProducts.length ? (
             <TouchableOpacity style={styles.loadMoreBtn} onPress={handleLoadMore}>
@@ -200,6 +225,8 @@ function DetailsScreen({ route }) {
           {isSaved ? 'Favorilerden Çıkar' : 'Kaydedilenlere Ekle'}
         </Text> 
       </TouchableOpacity>
+
+
       </View>
   );
 }
@@ -294,6 +321,9 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  seperator:{
+  
+  },
   priceRow: {
     flexDirection: 'row',
     alignItems: 'center',
