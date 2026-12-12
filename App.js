@@ -9,7 +9,8 @@ import {
   Image,
   Keyboard,
   Switch,
-  ActivityIndicator
+  ActivityIndicator,
+  Alert
 } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -124,7 +125,7 @@ function HomeScreen({ navigation }) { //Listeleme sayfası
         ListEmptyComponent={
           !loading ? <Text style={styles.emptyText}>Sonuç bulunamadı</Text> : null
         }
-        Lis
+        
   
         ListFooterComponent={
           visibleCount < filteredProducts.length ? (
@@ -230,6 +231,7 @@ function DetailsScreen({ route }) {
       </View>
   );
 }
+
 function MainTab() { //NavigationBottomTabNavigator kullanmak için bir fonksiyon oluşturdum
  return(
   <Tab.Navigator
@@ -257,6 +259,8 @@ function MainTab() { //NavigationBottomTabNavigator kullanmak için bir fonksiyo
 function kayedilenler({navigation}) {
 
   const [savedList, setSavedList] = useState([]);
+
+
 
   // Sekme her odaklandığında kayıtlı ürünleri telefondan oku
   useEffect(()=>{
@@ -290,7 +294,8 @@ function kayedilenler({navigation}) {
         renderItem={({ item }) => (
           <TouchableOpacity
             style={styles.card}
-            onPress={() => navigation.navigate('Details', { item })}>
+            //Dokununca details kismina gidiyor 
+            onPress={() => navigation.navigate('Details', { item })}> 
             <Image source={{ uri: item.thumbnail }} style={styles.thumbnail} />
             <View style={{ flex: 1 }}>
               <Text style={styles.cardTitle}>{item.title}</Text>
@@ -313,7 +318,9 @@ export default function App() {
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Home">
         <Stack.Screen name="Home" component={MainTab} options={{ headerShown: false }} />
-        <Stack.Screen name="Details" component={DetailsScreen} options={{ title: 'Detay' }} />
+        <Stack.Screen name="Details" component={DetailsScreen} options={({ route }) => ({
+    title: route.params.item.title || 'Detay',
+  })}></Stack.Screen>
       </Stack.Navigator>
       
     </NavigationContainer>
