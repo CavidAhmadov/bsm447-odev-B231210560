@@ -8,4 +8,5 @@ Kullanıcının detay sayfasından "Kaydedilenlere Ekle" butonuna basarak favori
 <img width="738" height="1600" alt="image" src="https://github.com/user-attachments/assets/fdc6a9bc-d07a-4348-ae44-7a485bba6ed0" />
 
 Video linki: https://youtube.com/shorts/tLn3pJV_Aas?feature=share
+
 APK linki: https://expo.dev/accounts/cavid1234/projects/Proje/builds/f3eee6b7-da63-4282-8b09-1d4cebcfdeca
